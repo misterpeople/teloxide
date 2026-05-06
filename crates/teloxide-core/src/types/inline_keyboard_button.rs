@@ -3,6 +3,15 @@ use crate::types::{
 };
 use serde::{Deserialize, Serialize};
 
+/// Style of an inline keyboard button (TBA 9.5).
+#[derive(Clone, Debug, Eq, Hash, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum InlineKeyboardButtonStyle {
+    Danger,
+    Success,
+    Primary,
+}
+
 /// This object represents one button of an inline keyboard.
 ///
 /// [The official docs](https://core.telegram.org/bots/api#inlinekeyboardbutton).
@@ -11,6 +20,12 @@ use serde::{Deserialize, Serialize};
 pub struct InlineKeyboardButton {
     /// Label text on the button.
     pub text: String,
+
+    /// Icon Custom Emoji ID (TBA 9.5).
+    pub icon_custom_emoji_id: Option<i64>,
+
+    /// Style (TBA 9.5).
+    pub style: Option<InlineKeyboardButtonStyle>,
 
     #[serde(flatten)]
     pub kind: InlineKeyboardButtonKind,
@@ -111,7 +126,19 @@ impl InlineKeyboardButton {
     where
         S: Into<String>,
     {
-        Self { text: text.into(), kind }
+        Self { text: text.into(), icon_custom_emoji_id: None, style: None, kind }
+    }
+
+    /// Setter for [`InlineKeyboardButtonStyle`] (TBA 9.5 — colors the button).
+    pub fn style(mut self, style: InlineKeyboardButtonStyle) -> Self {
+        self.style = Some(style);
+        self
+    }
+
+    /// Setter for `icon_custom_emoji_id` (TBA 9.5).
+    pub fn icon_custom_emoji_id(mut self, id: i64) -> Self {
+        self.icon_custom_emoji_id = Some(id);
+        self
     }
 
     /// Constructor for `InlineKeyboardButton` with [`Url`] kind.
